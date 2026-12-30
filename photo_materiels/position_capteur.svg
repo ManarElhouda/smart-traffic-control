@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" font-family="Segoe UI, Arial, sans-serif">
+<defs><marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>
+<rect width="1600" height="1000" fill="#f6f7f9"/>
+<text x="40" y="50" font-size="30" fill="#111" text-anchor="start" font-weight="bold">Où placer le capteur MPU6050 sur le poignet</text>
+<text x="40" y="82" font-size="17" fill="#444" text-anchor="start" font-weight="normal">Toujours la même position pour l'enregistrement des gestes et pour la démo : le modèle apprend aussi l'orientation de la main.</text>
+<rect x="30" y="110" width="760" height="860" rx="14" fill="#fff" stroke="#ddd" stroke-width="2"/>
+<text x="410" y="150" font-size="22" fill="#111" text-anchor="middle" font-weight="bold">1. Vue de dessus (dos de la main droite)</text>
+<g transform="translate(70,175) scale(0.82)">
+<path d="M300,940 L300,560 Q300,520 290,500 L520,500 Q510,520 510,560 L510,940 Z" fill="#f1c7a3" stroke="#d9a27c" stroke-width="3"/>
+<path d="M285,505 Q250,420 265,340 Q275,290 330,280 L490,280 Q545,290 545,340 Q560,420 525,505 Z" fill="#f1c7a3" stroke="#d9a27c" stroke-width="3"/>
+<rect x="300" y="135" width="44" height="170" rx="22" fill="#f1c7a3" stroke="#d9a27c" stroke-width="3"/>
+<rect x="350" y="100" width="44" height="205" rx="22" fill="#f1c7a3" stroke="#d9a27c" stroke-width="3"/>
+<rect x="400" y="90" width="44" height="215" rx="22" fill="#f1c7a3" stroke="#d9a27c" stroke-width="3"/>
+<rect x="450" y="110" width="44" height="195" rx="22" fill="#f1c7a3" stroke="#d9a27c" stroke-width="3"/>
+<path d="M275,420 Q210,380 185,320 Q170,290 195,280 Q220,285 240,330 Q255,360 280,380 Z" fill="#f1c7a3" stroke="#d9a27c" stroke-width="3"/>
+<rect x="288" y="575" width="234" height="62" rx="8" fill="#333" opacity=".85"/>
+<text x="280" y="612" font-size="15" fill="#333" text-anchor="end" font-weight="normal">velcro</text>
+<rect x="345" y="560" width="120" height="92" rx="6" fill="#1f3fa8" stroke="#0f2366" stroke-width="3"/>
+<rect x="390" y="585" width="30" height="30" fill="#111"/>
+<text x="405" y="642" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">MPU-6050</text>
+<rect x="352" y="650" width="6" height="16" fill="#ccc" stroke="#777"/>
+<rect x="367" y="650" width="6" height="16" fill="#ccc" stroke="#777"/>
+<rect x="382" y="650" width="6" height="16" fill="#ccc" stroke="#777"/>
+<rect x="397" y="650" width="6" height="16" fill="#ccc" stroke="#777"/>
+<rect x="412" y="650" width="6" height="16" fill="#ccc" stroke="#777"/>
+<rect x="427" y="650" width="6" height="16" fill="#ccc" stroke="#777"/>
+<rect x="442" y="650" width="6" height="16" fill="#ccc" stroke="#777"/>
+<rect x="457" y="650" width="6" height="16" fill="#ccc" stroke="#777"/>
+<path d="M355,664 C355,760 385,800 385,930" fill="none" stroke="#c62828" stroke-width="6" stroke-linecap="round"/>
+<path d="M370,664 C370,760 406,800 406,930" fill="none" stroke="#222" stroke-width="6" stroke-linecap="round"/>
+<path d="M385,664 C385,760 427,800 427,930" fill="none" stroke="#8e44ad" stroke-width="6" stroke-linecap="round"/>
+<path d="M400,664 C400,760 448,800 448,930" fill="none" stroke="#1e63d6" stroke-width="6" stroke-linecap="round"/>
+<rect x="330" y="780" width="150" height="34" rx="4" fill="#e9e3c9" opacity=".9" stroke="#b9ae80"/>
+<text x="560" y="803" font-size="15" fill="#333" text-anchor="start" font-weight="normal">scotch : les fils tirent</text>
+<text x="560" y="823" font-size="15" fill="#333" text-anchor="start" font-weight="normal">sur le bras, pas sur le capteur</text>
+<line x1="555" y1="798" x2="485" y2="798" stroke="#333" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="555" y1="600" x2="470" y2="600" stroke="#333" stroke-width="2" marker-end="url(#ar)"/>
+<text x="560" y="596" font-size="16" fill="#111" text-anchor="start" font-weight="bold">capteur à plat sur le dessus</text>
+<text x="560" y="618" font-size="16" fill="#111" text-anchor="start" font-weight="bold">du poignet, puce vers le haut</text>
+<text x="560" y="680" font-size="16" fill="#111" text-anchor="start" font-weight="normal">broches et fils vers le coude</text>
+<line x1="555" y1="676" x2="470" y2="660" stroke="#333" stroke-width="2" marker-end="url(#ar)"/>
+<text x="405" y="960" font-size="16" fill="#555" text-anchor="middle" font-weight="normal">↓ vers le coude (fils vers l'Arduino)</text>
+<text x="120" y="230" font-size="16" fill="#777" text-anchor="middle" font-weight="normal">doigts</text>
+<text x="120" y="520" font-size="16" fill="#777" text-anchor="middle" font-weight="normal">poignet</text>
+<text x="120" y="780" font-size="16" fill="#777" text-anchor="middle" font-weight="normal">avant-bras</text>
+</g>
+<rect x="810" y="110" width="760" height="420" rx="14" fill="#fff" stroke="#ddd" stroke-width="2"/>
+<text x="1190" y="150" font-size="22" fill="#111" text-anchor="middle" font-weight="bold">2. Vue de côté</text>
+<path d="M860,380 L1220,370 Q1300,365 1360,350 L1490,330 Q1530,326 1530,350 Q1528,372 1490,378 L1380,400 Q1300,420 1220,430 L860,440 Z" fill="#f1c7a3" stroke="#d9a27c" stroke-width="3"/>
+<rect x="1150" y="346" width="100" height="22" rx="3" fill="#1f3fa8" stroke="#0f2366" stroke-width="2"/>
+<rect x="1185" y="340" width="26" height="8" fill="#111"/>
+<rect x="1140" y="364" width="120" height="10" fill="#333" opacity=".8"/>
+<path d="M1150,352 C1100,345 1000,360 880,362" fill="none" stroke="#c62828" stroke-width="4"/>
+<path d="M1150,355 C1100,348 1000,363 880,365" fill="none" stroke="#222" stroke-width="4"/>
+<path d="M1150,358 C1100,351 1000,366 880,368" fill="none" stroke="#8e44ad" stroke-width="4"/>
+<path d="M1150,361 C1100,354 1000,369 880,371" fill="none" stroke="#1e63d6" stroke-width="4"/>
+<text x="1200" y="320" font-size="16" fill="#111" text-anchor="middle" font-weight="bold">capteur bien à plat, collé au poignet</text>
+<text x="1450" y="300" font-size="16" fill="#777" text-anchor="middle" font-weight="normal">main</text>
+<text x="900" y="470" font-size="16" fill="#777" text-anchor="middle" font-weight="normal">coude ←</text>
+<text x="1190" y="505" font-size="15" fill="#444" text-anchor="middle" font-weight="normal">Le capteur ne doit pas tourner ni glisser : serrer le velcro (sans couper la circulation).</text>
+<rect x="810" y="550" width="760" height="420" rx="14" fill="#fff" stroke="#ddd" stroke-width="2"/>
+<text x="840" y="595" font-size="21" fill="#111" text-anchor="start" font-weight="bold">3. À faire pour que ça marche (et que ça ne casse pas)</text>
+<circle cx="852" cy="634" r="8" fill="#c62828"/>
+<text x="872" y="640" font-size="16" fill="#222" text-anchor="start" font-weight="normal">Souder les broches du capteur avant de le porter :</text>
+<text x="872" y="662" font-size="16" fill="#555" text-anchor="start" font-weight="normal">sans soudure, le contact se perd dès que le bras bouge.</text>
+<circle cx="852" cy="698" r="8" fill="#1e63d6"/>
+<text x="872" y="704" font-size="16" fill="#222" text-anchor="start" font-weight="normal">Scotcher les 4 fils sur l'avant-bras, avec un peu de mou</text>
+<text x="872" y="726" font-size="16" fill="#555" text-anchor="start" font-weight="normal">entre le capteur et le scotch : le scotch encaisse les tirages.</text>
+<circle cx="852" cy="762" r="8" fill="#2e9e44"/>
+<text x="872" y="768" font-size="16" fill="#222" text-anchor="start" font-weight="normal">Fils assez longs (deux fils mâle-femelle bout à bout,</text>
+<text x="872" y="790" font-size="16" fill="#555" text-anchor="start" font-weight="normal">environ 40 cm) pour bouger le bras sans tirer.</text>
+<circle cx="852" cy="826" r="8" fill="#8e44ad"/>
+<text x="872" y="832" font-size="16" fill="#222" text-anchor="start" font-weight="normal">Même main, même position et même sens pour tout le monde,</text>
+<text x="872" y="854" font-size="16" fill="#555" text-anchor="start" font-weight="normal">à l'enregistrement comme à la démo.</text>
+<circle cx="852" cy="890" r="8" fill="#ff7a00"/>
+<text x="872" y="896" font-size="16" fill="#222" text-anchor="start" font-weight="normal">Premier test : tenir le capteur et les fils dans la main,</text>
+<text x="872" y="918" font-size="16" fill="#555" text-anchor="start" font-weight="normal">avant de le fixer au poignet.</text>
+</svg>

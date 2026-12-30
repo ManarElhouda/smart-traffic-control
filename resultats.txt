@@ -1,0 +1,23 @@
+=== Smart Traffic Control — résultats ===
+Source : données SYNTHÉTIQUES, test = 2 personnes simulées jamais vues
+Fenêtres : train 1260 | val 180 | test 360
+Baseline régression logistique : 0.997  (75 paramètres)
+MLP 24-12-3 float : val 0.994 | test 0.997
+MLP 24-12-3 int8  : test 0.997   (écart float -> int8 : +0.00 points)
+Paramètres : 339 | MAC : 324 | Taille poids int8 ≈ 324 o + biais 60 o
+
+Rapport par classe (int8) :
+              precision    recall  f1-score   support
+
+        STOP      1.000     1.000     1.000       120
+          GO      0.992     1.000     0.996       120
+       AUTRE      1.000     0.992     0.996       120
+
+    accuracy                          0.997       360
+   macro avg      0.997     0.997     0.997       360
+weighted avg      0.997     0.997     0.997       360
+
+Matrice de confusion (lignes = vrai, colonnes = prédit ; STOP, GO, AUTRE) :
+[[120   0   0]
+ [  0 120   0]
+ [  0   1 119]]

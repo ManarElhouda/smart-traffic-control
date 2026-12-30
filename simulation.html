@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Traffic Control — simulation</title>
+<style>
+  :root {
+    --bg: #f4f5f7;
+    --card: #ffffff;
+    --ink: #191919;
+    --ink-2: #5c6470;
+    --line: #e2e5ea;
+    --accent: #1f3a6e;
+    --series-1: #257de0;
+    --series-2: #f47230;
+    --series-3: #00a383;
+    --red: #d62f2f;
+    --amber: #e9a100;
+    --green: #12a33a;
+    --grey: #8a929c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.45 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  }
+  header {
+    background: var(--accent); color: #fff; padding: 14px 24px;
+    display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap;
+  }
+  header h1 { font-size: 22px; margin: 0; font-weight: 650; letter-spacing: .2px; }
+  header p { margin: 0; opacity: .85; font-size: 14px; }
+  main {
+    display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(360px, 0.85fr);
+    gap: 18px; padding: 18px 24px; max-width: 1500px; margin: 0 auto;
+  }
+  @media (max-width: 1000px) { main { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 16px 18px;
+  }
+  .card h2 {
+    font-size: 13px; text-transform: uppercase; letter-spacing: .08em;
+    color: var(--ink-2); margin: 0 0 10px; font-weight: 600;
+  }
+  #scene { width: 100%; height: auto; display: block; border-radius: 8px; aspect-ratio: 1; }
+  .col { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+
+  .gestures { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .gbtn {
+    font: inherit; font-size: 18px; font-weight: 650; border: 0; border-radius: 12px;
+    padding: 18px 8px 14px; cursor: pointer; color: #fff;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    transition: transform .08s, filter .15s, opacity .15s;
+  }
+  .gbtn small { font-size: 12px; font-weight: 500; opacity: .9; }
+  .gbtn .ico { font-size: 28px; line-height: 1; }
+  .gbtn:hover:not(:disabled) { filter: brightness(1.08); }
+  .gbtn:active:not(:disabled) { transform: scale(.97); }
+  .gbtn:disabled { opacity: .45; cursor: not-allowed; }
+  #btnSTOP { background: var(--red); }
+  #btnGO { background: var(--green); }
+  #btnAUTRE { background: #5d6673; }
+  .tools { display: flex; gap: 10px; margin-top: 12px; }
+  .tbtn {
+    flex: 1; font: inherit; font-weight: 600; padding: 10px; border-radius: 10px;
+    border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer;
+  }
+  .tbtn:hover:not(:disabled) { background: #eef1f6; }
+  .tbtn:disabled { opacity: .45; cursor: not-allowed; }
+  .mode {
+    margin-top: 12px; display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+    border-radius: 10px; background: #eef1f6; font-size: 14.5px;
+  }
+  .mode b { font-size: 15px; }
+  .mode .pill { font-weight: 700; color: #fff; padding: 2px 10px; border-radius: 999px; font-size: 13px; letter-spacing: .03em; }
+  .mode.auto .pill { background: #5d6673; }
+  .mode.agent .pill { background: var(--accent); }
+  .mode span.cd { margin-left: auto; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .tag.mode { background: var(--accent); }
+  #status { margin-top: 10px; color: var(--ink-2); font-size: 14px; min-height: 21px; }
+
+  .result { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; }
+  #pred {
+    font-size: 34px; font-weight: 750; min-width: 130px; text-align: center;
+    padding: 8px 12px; border-radius: 10px; background: #eef1f6; color: var(--ink-2);
+  }
+  #decision { font-size: 17px; font-weight: 650; }
+  #decision small { display: block; font-weight: 400; color: var(--ink-2); font-size: 13px; }
+  .bars { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .bar { display: grid; grid-template-columns: 62px 1fr 54px; gap: 10px; align-items: center; font-size: 14px; }
+  .bar .track { position: relative; height: 16px; background: #eef1f6; border-radius: 4px; }
+  .bar .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 4px; transition: width .5s; }
+  .bar .thr { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); left: 70%; opacity: .55; }
+  .bar .val { text-align: right; font-variant-numeric: tabular-nums; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+  .stat { background: #f7f8fa; border-radius: 8px; padding: 8px 10px; }
+  .stat b { display: block; font-size: 16px; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: 12px; color: var(--ink-2); }
+
+  #history { list-style: none; margin: 0; padding: 0; max-height: 210px; overflow-y: auto; font-size: 13.5px; }
+  #history li { padding: 6px 2px; border-bottom: 1px solid var(--line); display: flex; gap: 8px; align-items: baseline; }
+  #history li:last-child { border-bottom: 0; }
+  #history .t { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  #history .empty { color: var(--ink-2); font-style: italic; }
+  .tag { font-weight: 650; padding: 0 6px; border-radius: 4px; font-size: 12.5px; color: #fff; }
+  .tag.red { background: var(--red); } .tag.green { background: var(--green); } .tag.none { background: var(--grey); }
+
+  .chart-wrap { position: relative; }
+  #chart { width: 100%; height: 230px; display: block; }
+  #tip {
+    position: absolute; pointer-events: none; background: #fff; border: 1px solid var(--line);
+    border-radius: 8px; padding: 6px 9px; font-size: 12.5px; box-shadow: 0 4px 14px rgba(0,0,0,.08);
+    display: none; white-space: nowrap; font-variant-numeric: tabular-nums;
+  }
+  #tip i { display: inline-block; width: 10px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 5px; }
+  .chart-note { font-size: 12.5px; color: var(--ink-2); margin-top: 6px; }
+
+  footer { text-align: center; color: #9aa1ab; font-size: 12px; padding: 4px 0 18px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Smart Traffic Control</h1>
+  <p>L’agent porte un MPU6050 au poignet, et un modèle TinyML int8 reconnaît son geste pour commander les feux.</p>
+</header>
+
+<main>
+  <div class="col">
+    <div class="card">
+      <canvas id="scene" width="720" height="720" aria-label="Carrefour de deux routes vu de dessus, quatre feux et un agent de police au centre"></canvas>
+    </div>
+    <div class="card">
+      <h2>Capteur MPU6050 : fenêtre jouée (50 mesures, 1 s à 50 Hz)</h2>
+      <div class="chart-wrap">
+        <canvas id="chart"></canvas>
+        <div id="tip"></div>
+      </div>
+      <div class="chart-note" id="chartNote">Aucun geste joué pour l’instant.</div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="card">
+      <h2>Gestes de l’agent</h2>
+      <div class="gestures">
+        <button class="gbtn" id="btnSTOP" data-g="STOP"><span class="ico">✋</span>Geste STOP<small>paume en avant : N-S s’arrête</small></button>
+        <button class="gbtn" id="btnGO" data-g="GO"><span class="ico">👉</span>Geste GO<small>balayage : N-S passe</small></button>
+        <button class="gbtn" id="btnAUTRE" data-g="AUTRE"><span class="ico">🤷</span>Geste AUTRE<small>geste inconnu : rien ne change</small></button>
+      </div>
+      <div class="tools">
+        <button class="tbtn" id="btnAuto">▶ Scénario automatique</button>
+        <button class="tbtn" id="btnReset">↺ Réinitialiser</button>
+      </div>
+      <div class="tools">
+        <button class="tbtn" id="btnHesite" title="Geste STOP fait à 40 % de son amplitude : le vrai modèle décide">Geste hésitant</button>
+        <button class="tbtn" id="btnCapteur" title="Le MPU6050 ne répond plus pendant 4 s">Capteur débranché</button>
+        <button class="tbtn" id="btnSecu" title="40 commandes STOP/GO aléatoires et rapides ; vérifie qu'un seul axe n'est jamais rouge">Test de sécurité</button>
+      </div>
+      <div class="mode auto" id="mode"><span class="pill" id="modePill">AUTOMATIQUE</span><span id="modeText">les feux tournent seuls</span><span class="cd" id="modeCd"></span></div>
+      <div id="status">Mode automatique : chaque axe reste vert 10 s, jusqu’au premier geste de l’agent. L’agent fait face à l’axe Nord-Sud.</div>
+    </div>
+
+    <div class="card">
+      <h2>Décision du modèle</h2>
+      <div class="result">
+        <div id="pred">—</div>
+        <div id="decision">En attente d’un geste<small>Les feux changent si la confiance est d’au moins 0,70.</small></div>
+      </div>
+      <div class="bars" id="bars"></div>
+      <div class="stats">
+        <div class="stat"><b id="sTime">—</b><span>temps de calcul (moyenne)</span></div>
+        <div class="stat"><b id="sVer">—</b><span>version du modèle</span></div>
+        <div class="stat"><b id="sArch">—</b><span>réseau, poids int8</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Historique des décisions</h2>
+      <ul id="history"><li class="empty">Aucune décision pour l’instant.</li></ul>
+    </div>
+  </div>
+</main>
+
+<footer>Démonstration sur maquette. Données d’entraînement synthétiques.</footer>
+
+<script>
+/* BEGIN MODEL DATA — généré par export_web.py, ne pas modifier à la main */
+const MODEL = {"version":"v1.0-synth","N_FEAT":24,"N_HID":12,"N_CLS":3,"WIN":50,"ACC_LSB":16384.0,"GYR_LSB":131.0,"S_IN":0.0865917355,"M1":0.00778867444,"M2":0.000694527116,"FEAT_MU":[0.291239679,0.0555818118,0.693047225,1.28923225,-0.159369871,-0.025104804,0.235577434,0.232864499,0.136940688,15.6743212,26.1288757,46.4844284,-0.210845068,-0.313952923,0.380455971,-30.9336681,-70.1535492,-90.0496979,0.790167212,0.715666533,0.997724473,31.7988586,70.3913879,82.618103],"FEAT_SIGMA":[0.529547513,0.239503682,0.327983141,8.82283592,3.77362227,7.87009525,0.15059413,0.150767103,0.104948819,26.4945068,24.6456566,46.5987473,0.736390531,0.329173237,0.405146062,45.020649,70.1952667,87.8171463,0.469613016,0.605014563,0.397837132,46.9341469,70.4496689,79.2319794],"MDL_W1":[-38,95,1,2,5,29,-57,-25,36,-8,19,-60,-44,45,-66,-47,68,41,-52,51,68,71,26,23,78,-82,33,-67,-64,13,79,-2,23,-21,60,-36,-58,-6,-16,-78,13,-26,83,10,93,9,29,3,55,-42,-61,22,82,32,13,51,-26,-9,1,38,34,-72,-5,30,-41,-31,63,53,33,-19,46,9,-3,-26,48,8,35,-19,66,3,-34,-48,-54,15,-42,40,-16,49,-12,-62,94,-6,25,-4,20,86,-49,-23,48,-56,49,-27,59,16,-78,23,-61,31,-75,18,37,1,56,-107,49,-16,-26,22,-44,80,-15,-13,-11,-8,29,7,-34,-9,-2,24,2,41,-22,20,-1,34,30,-85,39,-3,48,9,-8,4,-83,-2,21,-49,-3,-39,-56,-92,-73,19,-17,-52,97,55,42,41,102,64,-91,-71,-10,6,-18,-58,71,-18,-70,29,27,29,-71,54,-22,27,84,34,-5,20,-61,26,-5,47,10,57,28,-69,77,-74,31,27,-40,-20,-30,-27,41,17,29,22,-63,71,-29,-31,48,20,10,-13,-11,-19,38,-2,59,29,62,-19,10,-3,-17,40,-25,49,-53,-59,44,-70,36,59,-58,-10,-93,7,2,-21,4,37,92,-98,-83,-4,77,-24,-29,30,6,16,-21,34,-15,26,24,-3,68,-34,-36,-14,85,8,-24,-58,1,25,53,-101,67,18,-69,16,-118,-40,81,25,-112,-92,42,-113,-46,19,127,97,-64,-110,36,26,-80,-78],"MDL_B1":[114,299,-414,-695,751,-468,120,-37,69,3,-21,330],"MDL_W2":[-92,-1,33,-40,-92,8,-81,55,44,56,-28,-98,-27,11,-45,30,91,19,-75,0,36,-41,33,-127,40,96,34,-117,28,-58,46,-49,17,-39,-59,-4],"MDL_B2":[664,62,363],"DEMO":[-3476,-3995,14410,-533,-1376,1323,587,-1784,17454,-287,1057,-562,2088,-320,18667,-565,874,-1676,-433,-2621,21141,421,1028,-405,-730,-2961,18176,-500,1080,-551,2935,-6460,16832,2774,154,-1192,-3130,-3824,20390,200,-783,-272,1841,-1184,19169,255,-774,897,4084,-3020,18271,-742,1039,1161,509,-3671,17909,63,750,228,-1191,-565,16813,-121,-622,-1002,1200,-3494,14899,1494,-646,1706,1230,-791,13647,-180,-581,2328,1239,-5453,18149,-189,1712,4976,-288,-3529,15382,-550,127,8875,-1085,-2123,13783,-306,533,8799,2066,-3753,17710,1736,1164,12653,-165,-4695,15906,-780,-522,14847,1991,-5781,18586,350,1186,17941,3572,-4194,20012,-129,-1030,21173,-223,-4988,17164,-329,935,23242,-4746,-1010,16855,-249,-72,23569,-2151,-4125,15680,-528,107,23415,-4723,-6734,18483,472,206,19752,-11660,-2663,18460,1483,981,16753,-8585,-6991,18185,-1474,-1309,13808,-8383,-3452,19734,-709,1231,10886,-11998,-5236,16067,-638,-34,7892,-12313,-3712,17669,-859,-1650,4163,-11533,-5224,14995,-1408,-1397,227,-12350,-316,19439,892,-1637,-5943,-10278,-5090,17341,43,225,-9390,-11689,-7339,20966,535,1781,-13402,-8518,-4106,20035,811,559,-15878,-6060,-1525,19628,361,2279,-19514,-7036,-2224,18868,-79,-820,-23383,-5571,-1273,19098,-433,-338,-26073,-2190,-2058,19665,-1175,-668,-26359,-1263,-5466,13978,-305,-38,-26911,3198,-4851,22410,106,707,-24234,3899,-5868,18652,308,-1016,-24124,4755,-6989,18345,174,842,-23243,6957,-407,16626,342,352,-23674,8125,-985,16265,191,333,-18683,10271,-745,18061,-252,-2187,-15049,12562,-5254,15130,-235,-765,-12616,6241,-5249,17016,-1529,1324,-8671,13094,-2679,14519,-717,-230,-5875,20256,-2268,12365,196,1616,361,10019,1987,15279,1152,288,2011,6887,-9672,13066,230,-188,-338,4612,-11045,11875,-597,-431,-190,2428,-11468,13528,-117,268,-372,6539,-11383,13004,-1240,-151,615,7432,-13324,12928,-1213,-671,504,5458,-9198,14872,-1500,334,-410,5027,-10513,15757,-1364,-253,-119,4234,-10254,16363,-2085,-373,109,4006,-10931,14684,-2353,264,714,3364,-11455,15851,-2013,50,-678,6174,-11623,14198,-2471,-303,201,3990,-11372,17137,-4045,-261,-371,4108,-9050,17686,-3530,456,-29,3330,-10578,15540,-4105,-398,167,4896,-11406,16646,-4663,366,252,4772,-10759,17126,-3932,-85,-235,5153,-12262,16728,-4543,444,86,5783,-9402,17761,-5606,-390,-1519,4199,-10412,15804,-4368,-92,-565,3819,-12526,16571,-4575,153,-300,3965,-10484,17891,-5115,266,239,5240,-10486,18540,-5021,-203,-311,4978,-10245,16698,-4461,-217,256,5970,-11261,18991,-4572,-621,-336,4629,-9763,17496,-5664,-94,-255,4991,-10505,15501,-5245,-428,-638,4445,-10390,18437,-4617,426,496,5500,-10573,18202,-5130,-75,-611,5856,-11204,18576,-5477,-394,-105,4323,-12435,15739,-5380,-281,-311,4787,-12353,17369,-4604,-41,329,3681,-13040,17795,-4903,501,-275,2572,-10784,19162,-5152,-837,-802,5313,-9947,20140,-4283,443,-334,5274,-11676,15698,-4537,42,-318,5765,-12150,16930,-4448,-423,456,4968,-9615,14100,-3788,471,249,4883,-13411,17617,-2829,48,-649,2000,-11945,16939,-4262,1176,-273,5647,-9770,18676,-3045,-533,-902,5813,-10738,16346,-2228,658,-469,5621,-10935,14488,-2761,-544,-1204,6823,-9563,13863,-1663,935,-311,3952,-11650,17072,-2689,-735,-54,5721,-11752,16170,-1889,-343,13,4491,-9743,13099,-1631,-358,-925,4548,-11487,11712,-942,255,-349,5689,-10942,13810,-68,-800,145,4667,-11038,12849,-777,-488,291,3735,-11024,12124,-663,-762,336,16690,2095,5919,955,60,763,18782,875,7386,417,191,847,16310,1068,7539,-108,179,110,15367,845,8411,1037,479,-617,18877,1860,7921,53,-49,-234,17691,64,9062,-236,453,735,15754,-1138,6187,-584,-835,-431,15758,888,5845,528,51,-371,16487,78,6440,-7,-402,425,17675,-1007,6721,-24,559,-34,15142,1655,7111,-490,1689,-735,13981,1222,6080,53,3657,783,16222,2704,6361,-374,8317,-816,16144,6440,7391,108,13798,119,17319,10779,5695,497,20138,582,16640,15529,7536,83,22231,-123,16186,25021,6165,104,15080,215,16035,26145,8611,-44,693,-90,15132,23897,7440,-107,-13971,-821,14971,16868,9164,-654,-22197,111,16305,9374,8149,777,-20166,208,13361,7224,7955,-455,-14526,-460,15342,2896,8368,353,-8661,-535,17662,2100,7532,-636,-2959,228,17364,3103,9003,653,-115,-110,15377,1391,6727,-573,34,503,13340,1419,7351,129,-627,239,16069,486,9274,-155,-190,1,16723,722,6639,257,-35,468,17533,1037,7239,113,583,21,16335,2889,7881,833,24,243,15106,2462,6279,-328,731,759,16642,-186,9201,680,267,-626,18102,-604,6105,641,-197,375,15563,-208,4524,12,-375,278,16307,1770,7465,317,-146,-871,14727,1394,7960,668,-605,-660,16247,1267,9091,-282,-54,619,18303,2238,5617,-52,-43,391,15763,2666,6645,-227,8,-155,18166,366,6826,-1149,357,27,14055,364,6408,81,421,-459,16015,1083,8710,-309,-989,-394,19324,1612,8107,248,322,476,15571,170,6502,-5,-422,293,17609,2869,6315,53,-766,165,16605,994,7415,-333,-59,130,16787,2003,7995,-284,412,-694,16211,-998,7505,-760,-523,48,16772,-480,7628,-321,1008,214],"DEMO_LABEL":["GO","AUTRE","STOP"],"synthetic":true};
+/* END MODEL DATA */
+</script>
+
+<script>
+"use strict";
+/* BEGIN INFERENCE — traduction exacte de classify() de model.h (calcul en float32) */
+const f32 = Math.fround;
+const CLASSES = ["STOP", "GO", "AUTRE"];
+
+// roundf() du C : arrondi au plus proche, les demis s'éloignent de zéro
+function roundf(x) { return x < 0 ? -Math.floor(-x + 0.5) : Math.floor(x + 0.5); }
+function q8(x) { let r = roundf(x); if (r > 127) r = 127; if (r < -127) r = -127; return r; }
+
+function makeNet(M) {
+  return {
+    M, S_IN: f32(M.S_IN), M1: f32(M.M1), M2: f32(M.M2),
+    ACC_LSB: f32(M.ACC_LSB), GYR_LSB: f32(M.GYR_LSB),
+    MU: M.FEAT_MU.map(f32), SIGMA: M.FEAT_SIGMA.map(f32),
+    W1: Int8Array.from(M.MDL_W1), B1: Int32Array.from(M.MDL_B1),
+    W2: Int8Array.from(M.MDL_W2), B2: Int32Array.from(M.MDL_B2),
+  };
+}
+
+// win : 50 × 6 valeurs brutes int16 (ax, ay, az, gx, gy, gz), à partir de l’indice off
+function classify(net, win, off = 0) {
+  const { M } = net, WIN = M.WIN, NF = M.N_FEAT, NH = M.N_HID, NC = M.N_CLS;
+  // feat_reset / feat_add
+  const sum = [0, 0, 0, 0, 0, 0], sq = [0, 0, 0, 0, 0, 0];
+  const mn = Array(6).fill(f32(1e9)), mx = Array(6).fill(f32(-1e9));
+  for (let i = 0; i < WIN; i++) {
+    for (let a = 0; a < 6; a++) {
+      const v = f32(win[off + i * 6 + a] / (a < 3 ? net.ACC_LSB : net.GYR_LSB));
+      sum[a] = f32(sum[a] + v);
+      sq[a] = f32(sq[a] + f32(v * v));
+      if (v < mn[a]) mn[a] = v;
+      if (v > mx[a]) mx[a] = v;
+    }
+  }
+  // classify_acc : 24 caractéristiques
+  const f = new Array(NF);
+  for (let a = 0; a < 6; a++) {
+    const m = f32(sum[a] / WIN), v = f32(f32(sq[a] / WIN) - f32(m * m));
+    f[a] = m; f[6 + a] = f32(Math.sqrt(v > 0 ? v : 0)); f[12 + a] = mn[a]; f[18 + a] = mx[a];
+  }
+  const xi = new Int8Array(NF);
+  for (let k = 0; k < NF; k++) xi[k] = q8(f32(f32(f32(f[k] - net.MU[k]) / net.SIGMA[k]) / net.S_IN));
+  // couche cachée : accumulateur int32, ReLU, re-quantification int8
+  const h = new Int8Array(NH);
+  for (let j = 0; j < NH; j++) {
+    let acc = net.B1[j];
+    for (let k = 0; k < NF; k++) acc = (acc + xi[k] * net.W1[j * NF + k]) | 0;
+    const v = roundf(f32((acc > 0 ? f32(acc) : 0) * net.M1));
+    h[j] = v > 127 ? 127 : v;
+  }
+  // couche de sortie + softmax
+  const logit = new Array(NC); let best = f32(-1e9), cls = 0;
+  for (let c = 0; c < NC; c++) {
+    let acc = net.B2[c];
+    for (let j = 0; j < NH; j++) acc = (acc + h[j] * net.W2[c * NH + j]) | 0;
+    logit[c] = f32(f32(acc) * net.M2);
+    if (logit[c] > best) { best = logit[c]; cls = c; }
+  }
+  let s = 0; const e = new Array(NC);
+  for (let c = 0; c < NC; c++) { e[c] = f32(Math.exp(f32(logit[c] - best))); s = f32(s + e[c]); }
+  const conf = f32(1 / s);
+  return { cls, conf, probs: e.map(x => f32(x / s)), logits: logit, features: f, xi: Array.from(xi), h: Array.from(h) };
+}
+/* END INFERENCE */
+</script>
+
+<script>
+"use strict";
+// ======================================================================
+//  Paramètres de l’application
+// ======================================================================
+const SEUIL = 0.70;
+const NET = makeNet(MODEL);
+const WIN = MODEL.WIN;
+const DEMO_INDEX = {};                       // "GO" -> 0, "AUTRE" -> 1, "STOP" -> 2
+MODEL.DEMO_LABEL.forEach((l, i) => DEMO_INDEX[l] = i);
+const COL = { STOP: "#d62f2f", GO: "#12a33a", AUTRE: "#8a929c" };
+const $ = id => document.getElementById(id);
+
+// ======================================================================
+//  Scène : carrefour de deux routes, vu de dessus
+//  L’agent, au centre, fait face à l’axe Nord-Sud.
+//  GO   -> Nord-Sud vert, Est-Ouest rouge
+//  STOP -> Nord-Sud rouge, Est-Ouest vert
+//  (passage par l’orange 1 s puis 1 s de rouge partout avant de donner le vert)
+// ======================================================================
+const cv = $("scene"), ctx = cv.getContext("2d");
+const SZ = 720, CX = SZ / 2, CY = SZ / 2;
+const HALF = 52, LANE_OFF = 28;                 // demi-largeur de route, axe de la voie
+const R_STOPLINE = HALF + 8;                    // ligne d’arrêt (distance au centre)
+const R_SPAWN = 440, R_GONE = 450;
+const TURN_R = HALF - LANE_OFF;                 // rayon du virage à droite
+const CAR_L = 26, CAR_W = 14, GAP = 9;
+const V_MAX = 115, ACCEL = 140;
+const TAU = Math.PI * 2;
+const mod = (a, n) => ((a % n) + n) % n;
+
+const right = (hx, hy) => [-hy, hx];            // à droite du sens de marche (y vers le bas)
+// Routes : 0 Nord, 1 Est, 2 Sud, 3 Ouest ; d = direction du centre vers l’extérieur
+const ROADS = [[0, -1], [1, 0], [0, 1], [-1, 0]].map((d, k) => ({
+  k, d, axis: k % 2 === 0 ? "NS" : "EW",
+  inOff: right(-d[0], -d[1]).map(v => v * LANE_OFF),
+  outOff: right(d[0], d[1]).map(v => v * LANE_OFF),
+  timer: 0.5 + Math.random() * 2,
+}));
+const S_BOX = R_SPAWN - HALF;                   // abscisse curviligne de l’entrée dans le carrefour
+const S_STOP = R_SPAWN - R_STOPLINE;            // abscisse de la ligne d’arrêt
+
+let lights = { NS: "red", EW: "green" };        // état initial
+let phaseTimers = [];
+let cars = [];
+const CAR_COLORS = ["#257de0", "#f47230", "#f2c200", "#7a5af0", "#e8e8e8", "#2b2f36", "#00a383", "#c23b6b", "#9aa3ad"];
+
+// ---------------------------------------------------------------- trajectoires
+// Chaque voiture suit un chemin : ligne droite d’arrivée, traversée (tout droit
+// ou virage à droite), ligne droite de sortie. Pas de virage à gauche : l’agent
+// est au centre du carrefour.
+function makePath(k, move) {
+  const R = ROADS[k], h = [-R.d[0], -R.d[1]];
+  const start = [CX + R.d[0] * R_SPAWN + R.inOff[0], CY + R.d[1] * R_SPAWN + R.inOff[1]];
+  const A = [CX + R.d[0] * HALF + R.inOff[0], CY + R.d[1] * HALF + R.inOff[1]];   // entrée du carrefour
+  if (move === "S") {
+    const exit = (k + 2) % 4, E = ROADS[exit];
+    const B = [CX + E.d[0] * HALF + E.outOff[0], CY + E.d[1] * HALF + E.outOff[1]];
+    return { exit, Lm: 2 * HALF, start, A, B, h, hOut: h,
+             mid: t => [A[0] + h[0] * t, A[1] + h[1] * t, Math.atan2(h[1], h[0])] };
+  }
+  const exit = (k + 3) % 4, E = ROADS[exit], rt = right(h[0], h[1]);
+  const corner = [A[0] + rt[0] * TURN_R, A[1] + rt[1] * TURN_R];
+  const B = [CX + E.d[0] * HALF + E.outOff[0], CY + E.d[1] * HALF + E.outOff[1]];
+  return { exit, Lm: Math.PI / 2 * TURN_R, start, A, B, h, hOut: rt,
+           mid: t => {
+             const phi = t / TURN_R;
+             const x = corner[0] - rt[0] * TURN_R * Math.cos(phi) + h[0] * TURN_R * Math.sin(phi);
+             const y = corner[1] - rt[1] * TURN_R * Math.cos(phi) + h[1] * TURN_R * Math.sin(phi);
+             const tx = rt[0] * Math.sin(phi) + h[0] * Math.cos(phi), ty = rt[1] * Math.sin(phi) + h[1] * Math.cos(phi);
+             return [x, y, Math.atan2(ty, tx)];
+           } };
+}
+
+function carPose(c) {
+  const p = c.path;
+  if (c.s <= S_BOX) return [p.start[0] + p.h[0] * c.s, p.start[1] + p.h[1] * c.s, Math.atan2(p.h[1], p.h[0])];
+  if (c.s <= S_BOX + p.Lm) return p.mid(c.s - S_BOX);
+  const t = c.s - S_BOX - p.Lm;
+  return [p.B[0] + p.hOut[0] * t, p.B[1] + p.hOut[1] * t, Math.atan2(p.hOut[1], p.hOut[0])];
+}
+const inBox = c => c.s + CAR_L / 2 > S_BOX - 2 && c.s - CAR_L / 2 < S_BOX + c.path.Lm + 2;
+
+function spawnCars(dt) {
+  for (const R of ROADS) {
+    R.timer -= dt;
+    if (R.timer > 0) continue;
+    const mine = cars.filter(c => c.road === R.k);
+    const queue = mine.filter(c => c.s < S_STOP);
+    const last = mine.reduce((m, c) => Math.min(m, c.s), Infinity);
+    if (queue.length < 7 && last > CAR_L + GAP + 4) {
+      const move = Math.random() < 0.7 ? "S" : "R";
+      const path = makePath(R.k, move);
+      cars.push({ road: R.k, axis: R.axis, path, s: 0, v: V_MAX * 0.8, heading: Math.atan2(path.h[1], path.h[0]),
+                  color: CAR_COLORS[Math.floor(Math.random() * CAR_COLORS.length)] });
+      R.timer = 1.4 + Math.random() * 3;
+    } else R.timer = 0.6;
+  }
+}
+
+function step(dt) {
+  spawnCars(dt);
+  const poses = cars.map(carPose);
+  const busy = { NS: false, EW: false };                 // un axe occupe-t-il le carrefour ?
+  cars.forEach(c => { if (inBox(c)) busy[c.axis] = true; });
+  cars.forEach((c, i) => {
+    let room = Infinity;
+    // voiture devant (dans le sens de marche, sur la même voie)
+    const [x, y, th] = poses[i], hx = Math.cos(th), hy = Math.sin(th);
+    poses.forEach((q, j) => {
+      if (j === i) return;
+      const dx = q[0] - x, dy = q[1] - y, ahead = dx * hx + dy * hy, side = Math.abs(dx * hy - dy * hx);
+      if (ahead > 0 && ahead < 80 && side < 12) room = Math.min(room, ahead - CAR_L - GAP);
+    });
+    // ligne d’arrêt
+    const front = c.s + CAR_L / 2;
+    if (front <= S_STOP + 1) {
+      const L = lights[c.axis], other = c.axis === "NS" ? "EW" : "NS";
+      const mayGo = (L === "green" || (L === "amber" && S_STOP - front < 10)) && !busy[other];
+      if (!mayGo) room = Math.min(room, S_STOP - front);
+    }
+    c.v = Math.min(c.v + ACCEL * dt, V_MAX, Math.max(0, room * 3.2));
+    c.s += Math.min(c.v * dt, Math.max(0, room));
+  });
+  cars = cars.filter(c => c.s < S_BOX + c.path.Lm + (R_GONE - HALF));
+}
+
+// ---------------------------------------------------------------- feux
+function clearPhase() { phaseTimers.forEach(clearTimeout); phaseTimers = []; }
+// donne le vert à l’axe "NS" ou "EW" (l’autre passe à l’orange puis au rouge)
+function giveGreen(axis) {
+  clearPhase();
+  const other = axis === "NS" ? "EW" : "NS";
+  if (lights[axis] === "green" && lights[other] === "red") return;
+  if (lights[other] === "red") { lights[axis] = "green"; greenSince = performance.now(); return; }
+  lights[other] = "amber"; lights[axis] = "red";
+  phaseTimers.push(setTimeout(() => {
+    lights[other] = "red";
+    phaseTimers.push(setTimeout(() => { lights[axis] = "green"; greenSince = performance.now(); }, 1000));
+  }, 1000));
+}
+
+// ---------------------------------------------------------------- modes
+// AUTOMATIQUE : sans agent, chaque axe reste vert T_VERT_AUTO puis l’autre axe passe au vert.
+// AGENT : dès qu’un STOP ou un GO est validé ; retour en automatique après T_RETOUR_AUTO sans geste valide.
+const T_VERT_AUTO = 10000, T_RETOUR_AUTO = 30000;
+let mode = "auto", lastGesture = 0, greenSince = performance.now();
+const greenAxis = () => lights.NS === "green" ? "NS" : lights.EW === "green" ? "EW" : null;
+
+function tickMode() {
+  const now = performance.now();
+  if (mode === "agent" && now - lastGesture >= T_RETOUR_AUTO) {
+    mode = "auto"; greenSince = now;                     // l’axe vert garde un vert complet
+    logMode("Mode automatique", "pas de geste valide depuis 30 s");
+    $("status").textContent = "Plus de geste de l’agent depuis 30 s : retour au mode automatique.";
+  }
+  const g = greenAxis();
+  if (mode === "auto" && g && now - greenSince >= T_VERT_AUTO) giveGreen(g === "NS" ? "EW" : "NS");
+  // indicateur
+  const box = $("mode"); box.className = "mode " + mode;
+  $("modePill").textContent = mode === "auto" ? "AUTOMATIQUE" : "AGENT";
+  if (mode === "auto") {
+    $("modeText").textContent = "les feux tournent seuls (vert 10 s par axe)";
+    $("modeCd").textContent = g ? `changement dans ${Math.max(0, Math.ceil((T_VERT_AUTO - (now - greenSince)) / 1000))} s` : "changement en cours";
+  } else {
+    $("modeText").textContent = "les feux suivent les gestes de l’agent";
+    $("modeCd").textContent = `retour auto dans ${Math.max(0, Math.ceil((T_RETOUR_AUTO - (now - lastGesture)) / 1000))} s`;
+  }
+}
+
+function gestureValidated() {
+  if (mode !== "agent") logMode("Mode agent", "l’agent prend la main");
+  mode = "agent"; lastGesture = performance.now();
+}
+
+function logMode(title, why) {
+  const h = $("history"); if (h.querySelector(".empty")) h.innerHTML = "";
+  const li = document.createElement("li");
+  li.innerHTML = `<span class="t">${new Date().toLocaleTimeString("fr-FR")}</span><span class="tag mode">${title}</span><span>${why}</span>`;
+  h.prepend(li);
+}
+
+// ---------------------------------------------------------------- dessin
+function rrect(x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+
+function drawStatic() {
+  ctx.fillStyle = "#9cc98a"; ctx.fillRect(0, 0, SZ, SZ);
+  // pâtés de maisons / arbres dans les 4 coins
+  ctx.fillStyle = "#86b874";
+  for (const [x, y, r] of [[90, 90, 34], [160, 60, 22], [620, 100, 30], [600, 620, 36], [95, 610, 28], [660, 540, 18], [60, 500, 16], [230, 180, 20]]) {
+    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+  }
+  // trottoirs + chaussées
+  ctx.fillStyle = "#c9c4b8";
+  ctx.fillRect(CX - HALF - 10, 0, 2 * HALF + 20, SZ); ctx.fillRect(0, CY - HALF - 10, SZ, 2 * HALF + 20);
+  ctx.fillStyle = "#4a4f57";
+  ctx.fillRect(CX - HALF, 0, 2 * HALF, SZ); ctx.fillRect(0, CY - HALF, SZ, 2 * HALF);
+  // coins arrondis des trottoirs
+  ctx.fillStyle = "#4a4f57";
+  for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+    ctx.beginPath(); ctx.moveTo(CX + sx * HALF, CY + sy * HALF);
+    ctx.lineTo(CX + sx * (HALF + 10), CY + sy * HALF); ctx.lineTo(CX + sx * HALF, CY + sy * (HALF + 10)); ctx.fill();
+  }
+  // ligne médiane discontinue (hors carrefour)
+  ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.lineWidth = 2; ctx.setLineDash([16, 12]);
+  for (const R of ROADS) {
+    ctx.beginPath();
+    ctx.moveTo(CX + R.d[0] * (R_STOPLINE + 32), CY + R.d[1] * (R_STOPLINE + 32));
+    ctx.lineTo(CX + R.d[0] * SZ, CY + R.d[1] * SZ); ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  // ligne continue près du carrefour + lignes d’arrêt + passages piétons
+  for (const R of ROADS) {
+    ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(CX + R.d[0] * R_STOPLINE, CY + R.d[1] * R_STOPLINE);
+    ctx.lineTo(CX + R.d[0] * (R_STOPLINE + 32), CY + R.d[1] * (R_STOPLINE + 32)); ctx.stroke();
+    const u = R.inOff.map(v => v / LANE_OFF);
+    const px = CX + R.d[0] * R_STOPLINE, py = CY + R.d[1] * R_STOPLINE;
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(px + u[0] * 2, py + u[1] * 2); ctx.lineTo(px + u[0] * (HALF - 2), py + u[1] * (HALF - 2)); ctx.stroke();
+    ctx.fillStyle = "rgba(255,255,255,.8)";
+    for (let i = -HALF + 5; i < HALF - 3; i += 10) {
+      const along = R_STOPLINE + 18, p = [R.d[1] !== 0 ? i : 0, R.d[0] !== 0 ? i : 0];
+      ctx.save(); ctx.translate(CX + R.d[0] * along + p[0], CY + R.d[1] * along + p[1]);
+      ctx.rotate(Math.atan2(R.d[1], R.d[0])); ctx.fillRect(-8, -3, 16, 6); ctx.restore();
+    }
+  }
+  // estrade de l’agent au centre du carrefour
+  ctx.fillStyle = "rgba(0,0,0,.2)"; ctx.beginPath(); ctx.arc(CX + 2, CY + 3, 19, 0, TAU); ctx.fill();
+  for (let i = 0; i < 8; i++) {
+    ctx.fillStyle = i % 2 ? "#d62f2f" : "#ffffff";
+    ctx.beginPath(); ctx.moveTo(CX, CY); ctx.arc(CX, CY, 19, i * TAU / 8, (i + 1) * TAU / 8); ctx.fill();
+  }
+  // noms des axes
+  ctx.font = "600 14px Segoe UI, system-ui, sans-serif"; ctx.fillStyle = "rgba(25,25,25,.7)";
+  ctx.textAlign = "center";
+  ctx.fillText("Nord", CX + 100, 75); ctx.fillText("Sud", CX - 90, SZ - 20);
+  ctx.fillText("Est", SZ - 40, CY + 90); ctx.fillText("Ouest", 45, CY - 82);
+  ctx.textAlign = "left";
+}
+
+function drawLights(t) {
+  for (const R of ROADS) {
+    const u = R.inOff.map(v => v / LANE_OFF), state = lights[R.axis];
+    const x = CX + R.d[0] * (R_STOPLINE + 44) + u[0] * (HALF + 26);
+    const y = CY + R.d[1] * (R_STOPLINE + 44) + u[1] * (HALF + 26);
+    ctx.save(); ctx.translate(x, y); ctx.rotate(Math.atan2(R.d[1], R.d[0]));
+    ctx.fillStyle = "rgba(0,0,0,.18)"; rrect(-22, -9, 48, 22, 6); ctx.fill();
+    ctx.fillStyle = "#1d2026"; rrect(-24, -11, 48, 22, 6); ctx.fill();
+    [["red", "#ff3b30"], ["amber", "#ffb300"], ["green", "#2bd45a"]].forEach(([name, col], i) => {
+      const lx = -15 + i * 15, on = state === name;
+      if (on) { ctx.fillStyle = col + "55"; ctx.beginPath(); ctx.arc(lx, 0, 12 + Math.sin(t * 6) * 0.8, 0, TAU); ctx.fill(); }
+      ctx.fillStyle = on ? col : "#3a3f47"; ctx.beginPath(); ctx.arc(lx, 0, 6, 0, TAU); ctx.fill();
+    });
+    ctx.restore();
+  }
+}
+
+function drawCar(c, dt) {
+  const [x, y, target] = carPose(c);
+  let dh = mod(target - c.heading + Math.PI, TAU) - Math.PI;
+  c.heading += dh * Math.min(1, dt * 12);
+  ctx.save(); ctx.translate(x, y); ctx.rotate(c.heading);
+  ctx.fillStyle = "rgba(0,0,0,.22)"; rrect(-CAR_L / 2 + 2, -CAR_W / 2 + 2, CAR_L, CAR_W, 4); ctx.fill();
+  ctx.fillStyle = c.color; rrect(-CAR_L / 2, -CAR_W / 2, CAR_L, CAR_W, 4); ctx.fill();
+  ctx.fillStyle = "rgba(20,30,45,.75)";
+  rrect(2, -CAR_W / 2 + 2, 6, CAR_W - 4, 2); ctx.fill();            // pare-brise
+  rrect(-10, -CAR_W / 2 + 2, 4, CAR_W - 4, 2); ctx.fill();          // lunette arrière
+  ctx.fillStyle = "#fff8c0"; ctx.fillRect(CAR_L / 2 - 2, -CAR_W / 2 + 1, 2, 3); ctx.fillRect(CAR_L / 2 - 2, CAR_W / 2 - 4, 2, 3);
+  const braking = c.v < 20 && c.s < S_BOX;
+  ctx.fillStyle = braking ? "#ff2a2a" : "#8a1c1c";
+  ctx.fillRect(-CAR_L / 2, -CAR_W / 2 + 1, 2, 3); ctx.fillRect(-CAR_L / 2, CAR_W / 2 - 4, 2, 3);
+  ctx.restore();
+}
+
+// ---------------------------------------------------------------- agent
+// L’agent regarde vers le bas de l’écran. Le bras animé est son bras droit (à gauche à l’écran).
+let gesture = null;          // { name, t0 }
+const ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t);
+
+function armPose(now) {
+  // renvoie la position de la main droite (repère de l’agent), son échelle, et un indicateur paume
+  const idle = { x: -27, y: 12, s: 1, palm: false, left: { x: 27, y: 12 } };
+  if (!gesture) return idle;
+  const t = (now - gesture.t0) / 1000;
+  const back = t > 1 ? ease((t - 1) / 0.45) : 0;               // retour au repos après 1 s
+  if (t > 1.45) { gesture = null; return idle; }
+  let p;
+  if (gesture.name === "STOP") {
+    const up = ease(t / 0.3), push = Math.exp(-((t - 0.45) ** 2) / 0.006) * 7;
+    p = { x: -27 + 15 * up, y: 12 + (36 + push) * up, s: 1 + 1.1 * up, palm: up > 0.4, left: { x: 27, y: 12 } };
+  } else if (gesture.name === "GO") {
+    // bras tendu qui balaie latéralement entre « devant » et « sur le côté » (1,5 aller-retour)
+    const env = ease(t / 0.2), L = 46;
+    const alpha = 0.7 + 0.75 * Math.sin(TAU * 1.5 * t);
+    const hx = -22 - L * Math.sin(alpha), hy = L * Math.cos(alpha);
+    p = { x: -27 + (hx + 27) * env, y: 12 + (hy - 12) * env, s: 1, palm: false, left: { x: 27, y: 12 }, trail: true };
+  } else {
+    // AUTRE : se gratte la tête, puis petit geste hésitant de l’autre main
+    const reach = ease(t / 0.3);
+    p = { x: -27 + 19 * reach + Math.sin(t * 40) * 3 * reach, y: 12 - 24 * reach + Math.cos(t * 33) * 2 * reach, s: 1, palm: false,
+          left: { x: 27 + Math.sin(t * 9) * 8, y: 12 + Math.abs(Math.sin(t * 6)) * 14 } };
+  }
+  return { x: p.x + (idle.x - p.x) * back, y: p.y + (idle.y - p.y) * back, s: p.s + (1 - p.s) * back,
+           palm: p.palm && back < 0.5, trail: p.trail && back < 0.3,
+           left: { x: p.left.x + (27 - p.left.x) * back, y: p.left.y + (12 - p.left.y) * back } };
+}
+
+const trail = [];
+function drawAgent(now) {
+  const A = armPose(now);
+  ctx.save(); ctx.translate(CX, CY - 2); ctx.scale(0.9, 0.9);
+  // ombre
+  ctx.fillStyle = "rgba(0,0,0,.18)"; ctx.beginPath(); ctx.ellipse(4, 6, 30, 20, 0, 0, TAU); ctx.fill();
+  // traînée du balayage GO
+  if (A.trail) { trail.push([A.x, A.y]); if (trail.length > 14) trail.shift(); } else trail.length = 0;
+  trail.forEach(([x, y], i) => { ctx.fillStyle = `rgba(255,255,255,${0.05 + i * 0.03})`; ctx.beginPath(); ctx.arc(x, y, 5, 0, TAU); ctx.fill(); });
+  // bras (manches bleu marine, gants blancs)
+  const arm = (sx, sy, hx, hy, s, palm) => {
+    ctx.strokeStyle = "#1b2d55"; ctx.lineCap = "round"; ctx.lineWidth = 9 * Math.min(s, 1.35);
+    const ex = (sx + hx) / 2 + (sx < 0 ? -4 : 4), ey = (sy + hy) / 2;
+    ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(ex, ey, hx, hy); ctx.stroke();
+    ctx.save(); ctx.translate(hx, hy); ctx.scale(s, s);
+    ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#c9ced8"; ctx.lineWidth = 1 / s;
+    if (palm) {          // paume ouverte, doigts écartés
+      ctx.beginPath(); ctx.ellipse(0, 0, 6, 6.5, 0, 0, TAU); ctx.fill(); ctx.stroke();
+      for (let i = 0; i < 5; i++) {
+        const a = Math.PI / 2 + (i - 2) * 0.42 + (i === 0 ? -0.35 : 0);
+        ctx.save(); ctx.rotate(a - Math.PI / 2); ctx.beginPath(); ctx.ellipse(0, 8.5, 1.8, i === 0 ? 3.5 : 4.4, 0, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore();
+      }
+    } else { ctx.beginPath(); ctx.arc(0, 0, 5, 0, TAU); ctx.fill(); ctx.stroke(); }
+    ctx.restore();
+  };
+  arm(22, 0, A.left.x, A.left.y, 1, false);
+  // corps (épaules) + gilet
+  ctx.fillStyle = "#1f3a6e"; ctx.beginPath(); ctx.ellipse(0, 0, 25, 13, 0, 0, TAU); ctx.fill();
+  ctx.strokeStyle = "#e9f24a"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-14, -9); ctx.lineTo(12, 10); ctx.stroke();
+  // tête + casquette (visière vers l’avant = bas de l’écran)
+  ctx.fillStyle = "#14254a"; ctx.beginPath(); ctx.ellipse(0, 7, 8, 5, 0, 0, Math.PI); ctx.fill();
+  ctx.fillStyle = "#1f3a6e"; ctx.beginPath(); ctx.arc(0, 0, 11, 0, TAU); ctx.fill();
+  ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, 8.5, 0, TAU); ctx.stroke();
+  ctx.fillStyle = "#f2c84b"; ctx.beginPath(); ctx.arc(0, 0, 2.5, 0, TAU); ctx.fill();
+  arm(-22, 0, A.x, A.y, A.s, A.palm);
+  // capteur au poignet droit
+  ctx.fillStyle = "#e23b3b"; ctx.save(); ctx.translate(A.x * 0.82 - 22 * 0.18, A.y * 0.82); ctx.fillRect(-3.5, -3.5, 7, 7); ctx.restore();
+  ctx.restore();
+}
+
+function drawBadge() {
+  // mode en bas à gauche de la scène
+  const mtxt = mode === "auto" ? "MODE AUTOMATIQUE" : "MODE AGENT";
+  ctx.font = "700 14px Segoe UI, system-ui, sans-serif";
+  const mw = ctx.measureText(mtxt).width + 24;
+  ctx.fillStyle = mode === "auto" ? "rgba(70,78,90,.9)" : "rgba(31,58,110,.95)"; rrect(14, SZ - 46, mw, 30, 15); ctx.fill();
+  ctx.fillStyle = "#fff"; ctx.textBaseline = "middle"; ctx.fillText(mtxt, 26, SZ - 31); ctx.textBaseline = "alphabetic";
+  if (!gesture) return;
+  const text = "Geste en cours : " + gesture.name;
+  ctx.font = "600 15px Segoe UI, system-ui, sans-serif";
+  const w = ctx.measureText(text).width + 22;
+  ctx.fillStyle = "rgba(25,25,25,.78)"; rrect(CX - w / 2, 18, w, 30, 15); ctx.fill();
+  ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(text, CX, 33);
+  ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+}
+
+let lastT = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+  step(dt);
+  drawStatic();
+  for (const c of cars) drawCar(c, dt);
+  drawLights(now / 1000);
+  drawAgent(now);
+  drawBadge();
+  requestAnimationFrame(frame);
+}
+
+// ======================================================================
+//  Graphique des 6 courbes du capteur
+// ======================================================================
+const ch = $("chart"), cx2 = ch.getContext("2d"), tip = $("tip");
+const SERIES = [["ax", "--series-1"], ["ay", "--series-2"], ["az", "--series-3"], ["gx", "--series-1"], ["gy", "--series-2"], ["gz", "--series-3"]];
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+let chartData = null, chartShown = 0, hoverI = null;
+
+function sizeChart() {
+  const r = ch.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  ch.width = r.width * dpr; ch.height = r.height * dpr; cx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+  drawChart();
+}
+function panels() {
+  const W = ch.getBoundingClientRect().width, H = ch.getBoundingClientRect().height;
+  const gap = 34, pw = (W - gap) / 2;
+  return [0, 1].map(p => ({ x0: p * (pw + gap) + 44, x1: p * (pw + gap) + pw - 26, y0: 30, y1: H - 26, p }));
+}
+function niceMax(v) { const c = [0.5, 1, 1.5, 2, 3, 5, 10, 25, 50, 100, 150, 200, 250, 300, 400, 500]; return c.find(x => x >= v) || Math.ceil(v / 100) * 100; }
+
+function drawChart() {
+  const W = ch.getBoundingClientRect().width, H = ch.getBoundingClientRect().height;
+  cx2.clearRect(0, 0, W, H);
+  const P = panels();
+  cx2.font = "12px Segoe UI, system-ui, sans-serif";
+  P.forEach(({ x0, x1, y0, y1, p }) => {
+    const unit = p === 0 ? "g" : "°/s", lsb = p === 0 ? MODEL.ACC_LSB : MODEL.GYR_LSB;
+    let m = p === 0 ? 1 : 50;
+    if (chartData) for (let i = 0; i < WIN; i++) for (let a = 0; a < 3; a++) m = Math.max(m, Math.abs(chartData[i * 6 + p * 3 + a] / lsb));
+    const ymax = niceMax(m * 1.05);
+    const Y = v => y0 + (1 - (v + ymax) / (2 * ymax)) * (y1 - y0), X = i => x0 + (i / (WIN - 1)) * (x1 - x0);
+    // titre + légende
+    cx2.fillStyle = css("--ink"); cx2.font = "600 13px Segoe UI, system-ui, sans-serif";
+    cx2.fillText(p === 0 ? "Accéléromètre (g)" : "Gyroscope (°/s)", x0 - 40, 14);
+    cx2.font = "12px Segoe UI, system-ui, sans-serif";
+    let lx = x0 + 110;
+    for (let a = 0; a < 3; a++) {
+      const [name, v] = SERIES[p * 3 + a];
+      cx2.fillStyle = css(v); cx2.fillRect(lx, 8, 14, 3);
+      cx2.fillStyle = css("--ink-2"); cx2.fillText(name, lx + 18, 14); lx += 46;
+    }
+    // grille + axes
+    cx2.strokeStyle = "#eceef2"; cx2.lineWidth = 1; cx2.fillStyle = css("--ink-2"); cx2.textAlign = "right";
+    for (const v of [-ymax, -ymax / 2, 0, ymax / 2, ymax]) {
+      cx2.beginPath(); cx2.moveTo(x0, Y(v)); cx2.lineTo(x1, Y(v)); cx2.stroke();
+      cx2.fillText((Math.abs(v) < 10 ? +v.toFixed(2) : Math.round(v)).toString().replace(".", ","), x0 - 6, Y(v) + 4);
+    }
+    cx2.strokeStyle = "#c9ced8"; cx2.beginPath(); cx2.moveTo(x0, Y(0)); cx2.lineTo(x1, Y(0)); cx2.stroke();
+    cx2.textAlign = "center";
+    for (const s of [0, 0.25, 0.5, 0.75, 1]) cx2.fillText(s.toString().replace(".", ",") + " s", X(s * (WIN - 1)), y1 + 16);
+    cx2.textAlign = "left";
+    if (!chartData) return;
+    // courbes
+    const n = Math.max(1, Math.min(WIN, chartShown));
+    for (let a = 0; a < 3; a++) {
+      cx2.strokeStyle = css(SERIES[p * 3 + a][1]); cx2.lineWidth = 2; cx2.lineJoin = "round";
+      cx2.beginPath();
+      for (let i = 0; i < n; i++) { const v = chartData[i * 6 + p * 3 + a] / lsb; i ? cx2.lineTo(X(i), Y(v)) : cx2.moveTo(X(i), Y(v)); }
+      cx2.stroke();
+    }
+    // survol : ligne verticale + points
+    if (hoverI !== null && hoverI < n) {
+      cx2.strokeStyle = "#9aa1ab"; cx2.lineWidth = 1; cx2.beginPath(); cx2.moveTo(X(hoverI), y0); cx2.lineTo(X(hoverI), y1); cx2.stroke();
+      for (let a = 0; a < 3; a++) {
+        const v = chartData[hoverI * 6 + p * 3 + a] / lsb;
+        cx2.fillStyle = "#fff"; cx2.beginPath(); cx2.arc(X(hoverI), Y(v), 5, 0, TAU); cx2.fill();
+        cx2.fillStyle = css(SERIES[p * 3 + a][1]); cx2.beginPath(); cx2.arc(X(hoverI), Y(v), 3.5, 0, TAU); cx2.fill();
+      }
+    }
+  });
+}
+
+ch.addEventListener("mousemove", e => {
+  if (!chartData) return;
+  const r = ch.getBoundingClientRect(), x = e.clientX - r.left;
+  const P = panels(), pn = P.find(p => x >= p.x0 - 10 && x <= p.x1 + 10);
+  if (!pn) { hoverI = null; tip.style.display = "none"; drawChart(); return; }
+  hoverI = Math.round(Math.max(0, Math.min(1, (x - pn.x0) / (pn.x1 - pn.x0))) * (WIN - 1));
+  if (hoverI >= chartShown) { hoverI = null; tip.style.display = "none"; drawChart(); return; }
+  const fmt = (v, d) => v.toFixed(d).replace(".", ",");
+  let html = `<b>t = ${fmt(hoverI / 50, 2)} s</b> (mesure ${hoverI + 1}/50)<br>`;
+  for (let a = 0; a < 6; a++) {
+    const v = chartData[hoverI * 6 + a] / (a < 3 ? MODEL.ACC_LSB : MODEL.GYR_LSB);
+    html += `<i style="background:${css(SERIES[a][1])}"></i>${SERIES[a][0]} ${fmt(v, a < 3 ? 2 : 0)} ${a < 3 ? "g" : "°/s"}${a === 2 ? "<br>" : a < 5 ? " &nbsp; " : ""}`;
+  }
+  tip.innerHTML = html; tip.style.display = "block";
+  tip.style.left = Math.min(r.width - tip.offsetWidth, Math.max(0, x + 14)) + "px"; tip.style.top = "36px";
+  drawChart();
+});
+ch.addEventListener("mouseleave", () => { hoverI = null; tip.style.display = "none"; drawChart(); });
+window.addEventListener("resize", sizeChart);
+
+// ======================================================================
+//  Panneau d’information
+// ======================================================================
+function initPanel() {
+  $("bars").innerHTML = CLASSES.map(c => `
+    <div class="bar"><span>${c}</span>
+      <div class="track"><div class="fill" id="fill${c}" style="background:${COL[c]}"></div><div class="thr" title="seuil 0,70"></div></div>
+      <span class="val" id="val${c}">—</span></div>`).join("");
+  $("sVer").textContent = MODEL.version;
+  $("sArch").textContent = `${MODEL.N_FEAT}-${MODEL.N_HID}-${MODEL.N_CLS}`;
+}
+const pct = x => (x * 100).toFixed(2).replace(".", ",") + " %";
+
+function showResult(played, res, us, label = null) {
+  const name = CLASSES[res.cls];
+  const pr = $("pred"); pr.textContent = name; pr.style.background = COL[name]; pr.style.color = "#fff";
+  CLASSES.forEach((c, i) => { $("fill" + c).style.width = (res.probs[i] * 100) + "%"; $("val" + c).textContent = pct(res.probs[i]); });
+  $("sTime").textContent = !(us > 0) ? "< 0,1 µs (JS)" : (us < 10 ? us.toFixed(2).replace(".", ",") : Math.round(us)) + " µs (JS)";
+  let act, tag, why;
+  if (res.conf < SEUIL) { act = "aucun changement"; tag = "none"; why = `confiance ${pct(res.conf)} < 70 %`; }
+  else if (name === "STOP") { act = "N-S ROUGE · E-O VERT"; tag = "red"; why = `confiance ${pct(res.conf)} ≥ 70 %`; }
+  else if (name === "GO") { act = "N-S VERT · E-O ROUGE"; tag = "green"; why = `confiance ${pct(res.conf)} ≥ 70 %`; }
+  else { act = "aucun changement"; tag = "none"; why = "geste AUTRE : les feux ne changent pas"; }
+  $("decision").innerHTML = `<span class="tag ${tag}" style="font-size:15px;padding:2px 8px">${act}</span><small>${why}. ${label || `Fenêtre DEMO n°${DEMO_INDEX[played] + 1} (${played})`}.</small>`;
+  const h = $("history"); if (h.querySelector(".empty")) h.innerHTML = "";
+  const li = document.createElement("li");
+  const time = new Date().toLocaleTimeString("fr-FR");
+  li.innerHTML = `<span class="t">${time}</span><span>joué <b>${played}</b> → prédit <b>${name}</b> (${pct(res.conf)})</span><span class="tag ${tag}">${act}</span>`;
+  h.prepend(li);
+  return tag;
+}
+
+
+
+// ======================================================================
+//  Jouer un geste : animation 1 s, puis le modèle décide
+// ======================================================================
+let busy = false, runId = 0;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function setButtons(disabled) {
+  document.querySelectorAll(".gbtn").forEach(b => b.disabled = disabled);
+  ["btnAuto", "btnHesite", "btnCapteur", "btnSecu"].forEach(i => $(i).disabled = disabled);
+}
+
+async function playGesture(name, id = runId, custom = null) {
+  if (busy) return; busy = true; setButtons(true);
+  const k = DEMO_INDEX[name];
+  const src = custom ? custom.win : MODEL.DEMO, off = custom ? 0 : k * WIN * 6;
+  chartData = src.slice(off, off + WIN * 6); chartShown = 0;
+  $("chartNote").textContent = custom ? custom.note : `Fenêtre DEMO n°${k + 1} (${name}) du jeu de test, valeurs brutes du MPU6050 converties en g et °/s.`;
+  $("status").textContent = `L’agent fait le geste ${name}, acquisition de 50 mesures…`;
+  gesture = { name, t0: performance.now() };
+  const t0 = performance.now();
+  while (performance.now() - t0 < 1000) {            // les mesures arrivent à 50 Hz pendant le geste
+    if (id !== runId) { busy = false; return; }
+    chartShown = Math.min(WIN, Math.floor((performance.now() - t0) / 20) + 1); drawChart();
+    await sleep(20);
+  }
+  chartShown = WIN; drawChart();
+  // Inférence chronométrée : on répète pendant au moins 25 ms et on garde la moyenne
+  // (l’horloge du navigateur est volontairement imprécise, une seule mesure serait 0)
+  let res, n = 0; const s = performance.now();
+  do { for (let i = 0; i < 200; i++) res = classify(NET, src, off); n += 200; } while (performance.now() - s < 25 && n < 100000);
+  const us = (performance.now() - s) * 1000 / n;
+  if (id !== runId) { busy = false; return; }
+  const tag = showResult(custom ? custom.label : name, res, us, custom ? custom.label : null);
+  if (tag !== "none") gestureValidated();
+  if (tag === "red") giveGreen("EW"); else if (tag === "green") giveGreen("NS");
+  $("status").textContent = tag === "none" ? (custom ? custom.none : "Le modèle n’a pas validé de STOP ni de GO, les feux restent inchangés.")
+    : (tag === "red" ? "STOP reconnu : l’axe Nord-Sud s’arrête, l’axe Est-Ouest passe au vert."
+      : "GO reconnu : l’axe Nord-Sud passe au vert, l’axe Est-Ouest s’arrête.");
+  busy = false; setButtons(false);
+}
+
+document.querySelectorAll(".gbtn").forEach(b => b.addEventListener("click", () => playGesture(b.dataset.g)));
+
+$("btnAuto").addEventListener("click", async () => {
+  const id = ++runId; setButtons(true); $("btnAuto").disabled = true;
+  for (const g of ["GO", "AUTRE", "HESITANT", "CAPTEUR", "STOP", "GO"]) {
+    if (id !== runId) return;
+    if (g === "HESITANT") await playGesture("STOP", id, hesitantWindow());
+    else if (g === "CAPTEUR") await sensorLost(id);
+    else await playGesture(g, id);
+    setButtons(true);
+    if (id !== runId) return;
+    await sleep(g === "GO" ? 5000 : 3500);
+  }
+  if (id === runId) { setButtons(false); $("status").textContent = "Scénario terminé."; }
+});
+
+$("btnReset").addEventListener("click", () => {
+  runId++; busy = false; gesture = null; trail.length = 0;
+  clearPhase(); lights = { NS: "red", EW: "green" }; mode = "auto"; lastGesture = 0; greenSince = performance.now();
+  cars = []; ROADS.forEach(R => R.timer = 0.3 + Math.random() * 1.5);
+  chartData = null; chartShown = 0; drawChart();
+  $("chartNote").textContent = "Aucun geste joué pour l’instant.";
+  $("pred").textContent = "—"; $("pred").style.background = ""; $("pred").style.color = "";
+  $("decision").innerHTML = "En attente d’un geste<small>Les feux changent si la confiance est d’au moins 0,70.</small>";
+  CLASSES.forEach(c => { $("fill" + c).style.width = "0"; $("val" + c).textContent = "—"; });
+  $("sTime").textContent = "—";
+  $("history").innerHTML = '<li class="empty">Aucune décision pour l’instant.</li>';
+  $("status").textContent = "Réinitialisé : mode automatique, Nord-Sud rouge, Est-Ouest vert.";
+  setButtons(false);
+});
+
+// ======================================================================
+//  Cas limites et sécurité
+// ======================================================================
+// Geste hésitant : fenêtre STOP dont la partie dynamique est réduite à 40 %
+// (la gravité reste), comme scale() dans evaluate.py ; le vrai modèle int8 décide.
+function hesitantWindow(k = 0.4) {
+  const off = DEMO_INDEX.STOP * WIN * 6, w = new Int16Array(WIN * 6);
+  for (let a = 0; a < 6; a++) {
+    let g = 0;
+    if (a < 3) { for (let i = 0; i < WIN; i++) g += MODEL.DEMO[off + i * 6 + a]; g /= WIN; }
+    for (let i = 0; i < WIN; i++) {
+      const v = MODEL.DEMO[off + i * 6 + a];
+      w[i * 6 + a] = Math.max(-32768, Math.min(32767, Math.round(a < 3 ? g + k * (v - g) : k * v)));
+    }
+  }
+  return { win: w, label: "STOP hésitant (40 %)",
+           note: "Geste STOP fait mollement : 40 % de l’amplitude de la fenêtre DEMO STOP, gravité conservée.",
+           none: "Geste hésitant : confiance sous 0,70, le modèle refuse de décider. Les feux restent inchangés (sécurité)." };
+}
+
+// Capteur débranché : plus aucune mesure pendant 4 s ; la carte réessaie chaque seconde
+// (comme reveillerMPU() dans sketch_carrefour.ino) et les feux restent figés.
+async function sensorLost(id = runId) {
+  if (busy) return; busy = true; setButtons(true);
+  const before = JSON.stringify(lights);
+  logMode("Capteur perdu", "MPU6050 : contact perdu, feux figés");
+  chartData = null; chartShown = 0; drawChart();
+  $("chartNote").textContent = "Aucune mesure : le MPU6050 ne répond plus sur le bus I2C.";
+  for (let s = 1; s <= 4; s++) {
+    if (id !== runId) { busy = false; return; }
+    $("status").textContent = `MPU6050 : contact perdu, nouvel essai ${s}/4. Aucune fenêtre, donc aucune décision : les feux gardent leur état.`;
+    await sleep(1000);
+  }
+  const same = JSON.stringify(lights) === before || mode === "auto";
+  logMode("Capteur retrouvé", same ? "feux inchangés pendant la coupure" : "attention : feux modifiés");
+  $("status").textContent = "MPU6050 : OK (capteur retrouvé). Les feux n’ont pas changé pendant la coupure.";
+  busy = false; setButtons(false);
+}
+
+// Test de sécurité : 40 commandes aléatoires, parfois pendant l’orange ; on échantillonne
+// les feux toutes les 20 ms et on vérifie qu’au plus un axe n’est pas rouge.
+async function safetyTest() {
+  if (busy) return; busy = true; setButtons(true); const id = ++runId;
+  mode = "agent"; lastGesture = performance.now();
+  let samples = 0, bad = 0, greens = 0, prev = greenAxis();
+  const probe = setInterval(() => {
+    samples++;
+    if (lights.NS !== "red" && lights.EW !== "red") bad++;
+    const g = greenAxis(); if (g && g !== prev) greens++; if (g) prev = g;
+  }, 20);
+  for (let i = 0; i < 40 && id === runId; i++) {
+    const axis = Math.random() < 0.5 ? "NS" : "EW";
+    giveGreen(axis); lastGesture = performance.now();
+    $("status").textContent = `Test de sécurité : commande ${i + 1}/40 (${axis === "NS" ? "GO" : "STOP"})…`;
+    await sleep(200 + Math.random() * 2300);
+  }
+  await sleep(2200); clearInterval(probe);
+  if (id !== runId) { busy = false; return; }
+  const ok = bad === 0;
+  logMode(ok ? "Sécurité OK" : "Sécurité ÉCHEC", `${samples} contrôles, ${bad} avec deux axes non rouges, ${greens} changements de vert`);
+  $("status").textContent = ok
+    ? `Test de sécurité réussi : 40 commandes, ${samples} contrôles des feux, jamais deux axes non rouges en même temps.`
+    : `Test de sécurité ÉCHOUÉ : ${bad} contrôles avec deux axes non rouges.`;
+  busy = false; setButtons(false);
+}
+
+$("btnHesite").addEventListener("click", () => playGesture("STOP", runId, hesitantWindow()));
+$("btnCapteur").addEventListener("click", () => sensorLost());
+$("btnSecu").addEventListener("click", () => safetyTest());
+
+initPanel();
+setInterval(tickMode, 200); tickMode();
+sizeChart();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

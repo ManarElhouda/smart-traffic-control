@@ -1,0 +1,28 @@
+=== Smart Traffic Control — robustesse (simulation, modèle int8) ===
+Référence : test = 2 personnes jamais vues, 360 fenêtres -> justesse 0.997
+
+5 nouvelles personnes simulées (900 fenêtres) : 0.897
+
+Bruit ajouté (écart-type, accéléro en g / gyro x60 en °/s) :
+  sigma 0.05 g : 0.997
+  sigma 0.10 g : 0.997
+  sigma 0.20 g : 0.989
+  sigma 0.30 g : 0.981
+
+Capteur décalé (tourné autour de l'avant-bras) :
+  10 degrés : 1.000
+  20 degrés : 1.000
+  30 degrés : 0.992
+  45 degrés : 0.753
+
+Amplitude du geste :
+  x0.5 : 0.667
+  x0.7 : 0.822
+  x1.3 : 0.972
+  x1.5 : 0.961
+
+Flux continu : 600 fenêtres AUTRE (= 10 min), 5 personnes simulées
+  fausses actions, règle actuelle (confiance >= 0.7) : 1 / 10 min
+  fausses actions avec vote sur 2 fenêtres consécutives : 0 / 10 min
+
+Gestes STOP/GO rejetés par le seuil 0.7 (aucune action) : 0.0 %

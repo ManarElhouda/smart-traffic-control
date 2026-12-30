@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Donnees collectees (ajoutees plus tard si on veut les partager)
+data/raw/
+
+# Fichiers temporaires Word / systeme
+~$*
+*.tmp
+Thumbs.db
+desktop.ini
+
+# Ancienne version du README
+README (4).md

@@ -1,0 +1,526 @@
+{
+  "version": 1,
+  "author": "G5 4IA3 ESPRIT",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-arduino-uno",
+      "id": "uno",
+      "top": 150,
+      "left": 120,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-mpu6050",
+      "id": "imu",
+      "top": 420,
+      "left": 560,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn",
+      "top": 520,
+      "left": 420,
+      "attrs": {
+        "color": "blue",
+        "label": "Demo"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "n_r",
+      "top": -140,
+      "left": -40,
+      "attrs": {
+        "color": "red",
+        "label": "Nord rouge"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_n_r",
+      "top": -50,
+      "left": -50,
+      "rotate": 90,
+      "attrs": {
+        "value": "330"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "n_j",
+      "top": -140,
+      "left": 5,
+      "attrs": {
+        "color": "orange",
+        "label": "Nord orange"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_n_j",
+      "top": -50,
+      "left": -5,
+      "rotate": 90,
+      "attrs": {
+        "value": "330"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "n_v",
+      "top": -140,
+      "left": 50,
+      "attrs": {
+        "color": "green",
+        "label": "Nord vert"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_n_v",
+      "top": -50,
+      "left": 40,
+      "rotate": 90,
+      "attrs": {
+        "value": "330"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "e_r",
+      "top": -140,
+      "left": 480,
+      "attrs": {
+        "color": "red",
+        "label": "Est rouge"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_e_r",
+      "top": -50,
+      "left": 470,
+      "rotate": 90,
+      "attrs": {
+        "value": "330"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "e_j",
+      "top": -140,
+      "left": 525,
+      "attrs": {
+        "color": "orange",
+        "label": "Est orange"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_e_j",
+      "top": -50,
+      "left": 515,
+      "rotate": 90,
+      "attrs": {
+        "value": "330"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "e_v",
+      "top": -140,
+      "left": 570,
+      "attrs": {
+        "color": "green",
+        "label": "Est vert"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_e_v",
+      "top": -50,
+      "left": 560,
+      "rotate": 90,
+      "attrs": {
+        "value": "330"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "s_r",
+      "top": 420,
+      "left": 480,
+      "attrs": {
+        "color": "red",
+        "label": "Sud rouge"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_s_r",
+      "top": 510,
+      "left": 470,
+      "rotate": 90,
+      "attrs": {
+        "value": "330"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "s_j",
+      "top": 420,
+      "left": 525,
+      "attrs": {
+        "color": "orange",
+        "label": "Sud orange"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_s_j",
+      "top": 510,
+      "left": 515,
+      "rotate": 90,
+      "attrs": {
+        "value": "330"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "s_v",
+      "top": 420,
+      "left": 570,
+      "attrs": {
+        "color": "green",
+        "label": "Sud vert"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_s_v",
+      "top": 510,
+      "left": 560,
+      "rotate": 90,
+      "attrs": {
+        "value": "330"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "o_r",
+      "top": 420,
+      "left": -40,
+      "attrs": {
+        "color": "red",
+        "label": "Ouest rouge"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_o_r",
+      "top": 510,
+      "left": -50,
+      "rotate": 90,
+      "attrs": {
+        "value": "330"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "o_j",
+      "top": 420,
+      "left": 5,
+      "attrs": {
+        "color": "orange",
+        "label": "Ouest orange"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_o_j",
+      "top": 510,
+      "left": -5,
+      "rotate": 90,
+      "attrs": {
+        "value": "330"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "o_v",
+      "top": 420,
+      "left": 50,
+      "attrs": {
+        "color": "green",
+        "label": "Ouest vert"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_o_v",
+      "top": 510,
+      "left": 40,
+      "rotate": 90,
+      "attrs": {
+        "value": "330"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "uno:8",
+      "r_n_r:2",
+      "red",
+      []
+    ],
+    [
+      "r_n_r:1",
+      "n_r:A",
+      "red",
+      []
+    ],
+    [
+      "n_r:C",
+      "uno:GND.1",
+      "black",
+      []
+    ],
+    [
+      "uno:7",
+      "r_n_j:2",
+      "orange",
+      []
+    ],
+    [
+      "r_n_j:1",
+      "n_j:A",
+      "orange",
+      []
+    ],
+    [
+      "n_j:C",
+      "uno:GND.1",
+      "black",
+      []
+    ],
+    [
+      "uno:9",
+      "r_n_v:2",
+      "green",
+      []
+    ],
+    [
+      "r_n_v:1",
+      "n_v:A",
+      "green",
+      []
+    ],
+    [
+      "n_v:C",
+      "uno:GND.1",
+      "black",
+      []
+    ],
+    [
+      "uno:10",
+      "r_e_r:2",
+      "red",
+      []
+    ],
+    [
+      "r_e_r:1",
+      "e_r:A",
+      "red",
+      []
+    ],
+    [
+      "e_r:C",
+      "uno:GND.1",
+      "black",
+      []
+    ],
+    [
+      "uno:11",
+      "r_e_j:2",
+      "orange",
+      []
+    ],
+    [
+      "r_e_j:1",
+      "e_j:A",
+      "orange",
+      []
+    ],
+    [
+      "e_j:C",
+      "uno:GND.1",
+      "black",
+      []
+    ],
+    [
+      "uno:12",
+      "r_e_v:2",
+      "green",
+      []
+    ],
+    [
+      "r_e_v:1",
+      "e_v:A",
+      "green",
+      []
+    ],
+    [
+      "e_v:C",
+      "uno:GND.1",
+      "black",
+      []
+    ],
+    [
+      "uno:8",
+      "r_s_r:2",
+      "red",
+      []
+    ],
+    [
+      "r_s_r:1",
+      "s_r:A",
+      "red",
+      []
+    ],
+    [
+      "s_r:C",
+      "uno:GND.1",
+      "black",
+      []
+    ],
+    [
+      "uno:7",
+      "r_s_j:2",
+      "orange",
+      []
+    ],
+    [
+      "r_s_j:1",
+      "s_j:A",
+      "orange",
+      []
+    ],
+    [
+      "s_j:C",
+      "uno:GND.1",
+      "black",
+      []
+    ],
+    [
+      "uno:9",
+      "r_s_v:2",
+      "green",
+      []
+    ],
+    [
+      "r_s_v:1",
+      "s_v:A",
+      "green",
+      []
+    ],
+    [
+      "s_v:C",
+      "uno:GND.1",
+      "black",
+      []
+    ],
+    [
+      "uno:10",
+      "r_o_r:2",
+      "red",
+      []
+    ],
+    [
+      "r_o_r:1",
+      "o_r:A",
+      "red",
+      []
+    ],
+    [
+      "o_r:C",
+      "uno:GND.1",
+      "black",
+      []
+    ],
+    [
+      "uno:11",
+      "r_o_j:2",
+      "orange",
+      []
+    ],
+    [
+      "r_o_j:1",
+      "o_j:A",
+      "orange",
+      []
+    ],
+    [
+      "o_j:C",
+      "uno:GND.1",
+      "black",
+      []
+    ],
+    [
+      "uno:12",
+      "r_o_v:2",
+      "green",
+      []
+    ],
+    [
+      "r_o_v:1",
+      "o_v:A",
+      "green",
+      []
+    ],
+    [
+      "o_v:C",
+      "uno:GND.1",
+      "black",
+      []
+    ],
+    [
+      "imu:VCC",
+      "uno:5V",
+      "red",
+      []
+    ],
+    [
+      "imu:GND",
+      "uno:GND.2",
+      "black",
+      []
+    ],
+    [
+      "imu:SDA",
+      "uno:A4",
+      "blue",
+      []
+    ],
+    [
+      "imu:SCL",
+      "uno:A5",
+      "purple",
+      []
+    ],
+    [
+      "btn:1.l",
+      "uno:2",
+      "blue",
+      []
+    ],
+    [
+      "btn:2.l",
+      "uno:GND.3",
+      "black",
+      []
+    ]
+  ],
+  "dependencies": {}
+}
